@@ -12,6 +12,15 @@ import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../services/api";
 
 const STATUS_SEQUENCE = ["Booked", "In Transit", "Out for Delivery", "Delivered"];
+const RECENT_UPDATES_KEY = "swiftparcel_agent_recent_updates";
+
+const STATUS_BADGE_STYLES = {
+  booked: { backgroundColor: "#DBEAFE", color: "#1D4ED8" },
+  "in-transit": { backgroundColor: "#FFEDD5", color: "#C2410C" },
+  "out-for-delivery": { backgroundColor: "#F3E8FF", color: "#7E22CE" },
+  delivered: { backgroundColor: "#DCFCE7", color: "#15803D" },
+  cancelled: { backgroundColor: "#F1F5F9", color: "#475569" },
+};
 
 export default function AgentPanel() {
   const { customer, token } = useAuth();
@@ -22,6 +31,14 @@ export default function AgentPanel() {
   const [hubSearch, setHubSearch] = useState("");
   const [hubFilter, setHubFilter] = useState("All");
   const [togglingHubId, setTogglingHubId] = useState(null);
+  const [recentUpdates, setRecentUpdates] = useState(() => {
+    try {
+      const saved = localStorage.getItem(RECENT_UPDATES_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -60,6 +77,17 @@ export default function AgentPanel() {
         body: { status },
       });
       setMessage(`Updated ${data.parcel.trackingId} to ${data.parcel.status}.`);
+      setRecentUpdates((prev) => {
+        const entry = {
+          trackingId: data.parcel.trackingId,
+          status: data.parcel.status,
+          destinationCity: data.parcel.destinationCity,
+          updatedAt: data.parcel.updatedAt || new Date().toISOString(),
+        };
+        const next = [entry, ...prev.filter((item) => item.trackingId !== entry.trackingId)].slice(0, 10);
+        localStorage.setItem(RECENT_UPDATES_KEY, JSON.stringify(next));
+        return next;
+      });
       setParcelIdOrTracking("");
     } catch (err) {
       setError(err.message || "Failed to update parcel status.");
@@ -275,6 +303,64 @@ export default function AgentPanel() {
           </p>
         </aside>
       </div>
+
+      <section className="card" style={{ marginBottom: "24px" }}>
+        <div className="toolbar" style={{ marginBottom: "14px" }}>
+          <div>
+            <h2 style={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--primary)" }}>
+              Recent Parcel Updates
+            </h2>
+            <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+              History of parcel status transitions updated from this workspace.
+            </p>
+          </div>
+        </div>
+
+        {recentUpdates.length === 0 ? (
+          <div className="empty-state" style={{ padding: "24px" }}>
+            No parcel status updates recorded yet. Update a parcel above to see it here.
+          </div>
+        ) : (
+          <div className="table-wrapper">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Tracking ID</th>
+                  <th>Destination</th>
+                  <th>Latest Status</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentUpdates.map((item) => (
+                  <tr key={item.trackingId}>
+                    <td style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, color: "var(--primary)" }}>
+                      {item.trackingId}
+                    </td>
+                    <td>{item.destinationCity || "—"}</td>
+                    <td>
+                      <span
+                        className="badge"
+                        style={STATUS_BADGE_STYLES[item.status] || STATUS_BADGE_STYLES.booked}
+                      >
+                        {item.status}
+                      </span>
+                    </td>
+                    <td style={{ color: "var(--text-secondary)", fontSize: "0.8125rem" }}>
+                      {new Date(item.updatedAt).toLocaleString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="card">
         <div className="toolbar">
