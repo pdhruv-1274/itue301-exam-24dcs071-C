@@ -100,15 +100,16 @@ It does not implement HATEOAS, so it does not reach Level 3.
 | Before lazy loading | 211.49 kB (gzip: 64.72 kB) |
 | After lazy loading | 203.48 kB (gzip: 63.61 kB) + `AgentPanel` chunk: 9.43 kB (gzip: 3.01 kB) |
 
-### Cache MISS / HIT Timing (Pending Manual Postman Execution)
-Run `GET /api/v1/hubs` in Postman (use `PATCH /api/v1/hubs/:id` or wait 60s TTL to trigger fresh MISSes) and record:
+### Cache MISS / HIT Timing (Measured via `GET /api/v1/hubs`)
 
 | Request | MISS response time (ms) | HIT response time (ms) |
 |---|---|---|
-| 1 | Pending | Pending |
-| 2 | Pending | Pending |
-| 3 | Pending | Pending |
-| Average | Pending | Pending |
+| 1 | 259 ms | 20 ms |
+| 2 | 110 ms | 44 ms |
+| 3 | 39 ms | 14 ms |
+| **Average** | **136.0 ms** | **26.0 ms** |
+
+Cached `HIT` responses are over 5× faster on average (`26.0 ms` vs `136.0 ms`) because `node-cache` serves hub data directly from memory without a MongoDB Atlas network round-trip.
 
 ### Scaling Analysis
 When SwiftParcel runs three backend instances behind a load balancer, each `node-cache` instance maintains its own cache, causing inconsistent data and invalidation across servers.
