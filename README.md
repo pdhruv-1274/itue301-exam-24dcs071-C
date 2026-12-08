@@ -97,8 +97,8 @@ It does not implement HATEOAS, so it does not reach Level 3.
 
 | Build configuration | Main JS bundle size |
 |---|---|
-| Before lazy loading | 187.88 kB (gzip: 60.05 kB) |
-| After lazy loading | 185.96 kB (gzip: 60.08 kB) + `AgentPanel` chunk: 3.35 kB (gzip: 1.34 kB) |
+| Before lazy loading | 211.49 kB (gzip: 64.72 kB) |
+| After lazy loading | 203.48 kB (gzip: 63.61 kB) + `AgentPanel` chunk: 9.43 kB (gzip: 3.01 kB) |
 
 ### Cache MISS / HIT Timing (Pending Manual Postman Execution)
 Run `GET /api/v1/hubs` in Postman (use `PATCH /api/v1/hubs/:id` or wait 60s TTL to trigger fresh MISSes) and record:
