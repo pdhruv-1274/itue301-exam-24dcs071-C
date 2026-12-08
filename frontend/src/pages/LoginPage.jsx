@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Package, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Package, Eye, EyeOff, ArrowRight, Mail, Lock, User, Phone } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../services/api";
 
@@ -57,15 +57,32 @@ export default function LoginPage() {
     <div className="auth-layout">
       <section className="auth-brand-panel">
         <div className="auth-logo">
-          <Package size={28} color="#EA580C" />
+          <span className="navbar-brand-badge">
+            <Package size={22} />
+          </span>
           <span>SwiftParcel</span>
         </div>
 
         <div>
           <h1 className="auth-tagline">Delivering trust, every mile.</h1>
           <p className="auth-desc">
-            Book regional shipments, calculate instant rates, and track every parcel from hub to doorstep.
+            Book regional shipments, calculate transparent tariffs, and track every parcel from hub dispatch to final delivery.
           </p>
+
+          <div className="auth-illustration-card" aria-hidden="true">
+            <svg width="100%" height="96" viewBox="0 0 340 96" fill="none">
+              <rect x="8" y="24" width="64" height="52" rx="6" fill="#1E3A56" stroke="#475569" />
+              <rect x="20" y="36" width="16" height="12" rx="2" fill="#F97316" fillOpacity="0.85" />
+              <rect x="44" y="36" width="16" height="12" rx="2" fill="#94A3B8" fillOpacity="0.4" />
+              <path d="M84 56H154" stroke="#F97316" strokeWidth="2" strokeDasharray="5 5" />
+              <circle cx="118" cy="56" r="5" fill="#F97316" />
+              <rect x="166" y="28" width="82" height="44" rx="6" fill="#1E3A56" stroke="#64748B" />
+              <path d="M248 38H276L292 52V72H248V38Z" fill="#27496D" stroke="#64748B" />
+              <rect x="256" y="44" width="18" height="11" rx="2" fill="#F97316" fillOpacity="0.9" />
+              <circle cx="192" cy="74" r="9" fill="#0F172A" stroke="#94A3B8" strokeWidth="2" />
+              <circle cx="272" cy="74" r="9" fill="#0F172A" stroke="#94A3B8" strokeWidth="2" />
+            </svg>
+          </div>
         </div>
 
         <div style={{ fontSize: "0.8125rem", color: "rgba(255,255,255,0.65)" }}>
@@ -75,7 +92,7 @@ export default function LoginPage() {
 
       <section className="auth-form-panel">
         <div className="card auth-card">
-          <h2 style={{ fontSize: "1.375rem", fontWeight: 700, color: "var(--primary)", marginBottom: "6px" }}>
+          <h2 style={{ fontSize: "1.4375rem", fontWeight: 700, color: "var(--primary)", marginBottom: "6px" }}>
             {isRegister ? "Create an account" : "Welcome back"}
           </h2>
           <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem", marginBottom: "20px" }}>
@@ -92,50 +109,68 @@ export default function LoginPage() {
               <>
                 <div className="form-group">
                   <label htmlFor="name" className="form-label">Full Name</label>
-                  <input
-                    id="name"
-                    type="text"
-                    className="form-input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Aarav Patel"
-                    required
-                  />
+                  <div className="input-with-icon">
+                    <span className="input-icon-left">
+                      <User size={16} />
+                    </span>
+                    <input
+                      id="name"
+                      type="text"
+                      className="form-input has-left-icon"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Aarav Patel"
+                      required
+                    />
+                  </div>
                 </div>
                 <div className="form-group">
                   <label htmlFor="phone" className="form-label">Phone Number</label>
-                  <input
-                    id="phone"
-                    type="tel"
-                    className="form-input"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g. 9876543210"
-                  />
+                  <div className="input-with-icon">
+                    <span className="input-icon-left">
+                      <Phone size={16} />
+                    </span>
+                    <input
+                      id="phone"
+                      type="tel"
+                      className="form-input has-left-icon"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="e.g. 9876543210"
+                    />
+                  </div>
                 </div>
               </>
             )}
 
             <div className="form-group">
               <label htmlFor="email" className="form-label">Email Address</label>
-              <input
-                id="email"
-                type="email"
-                className="form-input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-              />
+              <div className="input-with-icon">
+                <span className="input-icon-left">
+                  <Mail size={16} />
+                </span>
+                <input
+                  id="email"
+                  type="email"
+                  className="form-input has-left-icon"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
             </div>
 
             <div className="form-group">
               <label htmlFor="password" className="form-label">Password</label>
               <div className="password-wrapper">
+                <span className="input-icon-left">
+                  <Lock size={16} />
+                </span>
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  className="form-input"
+                  className="form-input has-left-icon"
                   style={{ paddingRight: "40px" }}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PackageCheck } from "lucide-react";
+import { PackageCheck, MapPin, Scale, Truck, Zap } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../services/api";
 
@@ -43,9 +43,12 @@ export default function BookParcelPage() {
   }, []);
 
   const numericWeight = Number(weightKg) || 0;
+  const basePlusWeight = 50 + 20 * numericWeight;
   const estimate = Math.round(
-    (50 + 20 * numericWeight) * (serviceType === "express" ? 1.5 : 1)
+    basePlusWeight * (serviceType === "express" ? 1.5 : 1)
   );
+  const expressSurcharge =
+    serviceType === "express" ? estimate - Math.round(basePlusWeight) : 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -85,7 +88,9 @@ export default function BookParcelPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Book a Parcel</h1>
-          <p className="page-subtitle">Schedule a pickup from an operational SwiftParcel hub.</p>
+          <p className="page-subtitle">
+            Choose an operational origin hub and calculate your shipment tariff instantly.
+          </p>
         </div>
       </div>
 
@@ -98,7 +103,7 @@ export default function BookParcelPage() {
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <PackageCheck size={18} />
                 <span>
-                  Booked! Tracking ID: <strong>{bookedParcel.trackingId}</strong> (₹{bookedParcel.charge})
+                  Shipment confirmed! Tracking ID: <strong>{bookedParcel.trackingId}</strong> (₹{bookedParcel.charge})
                 </span>
               </div>
               <Link to="/my-parcels" style={{ textDecoration: "underline", fontWeight: 600 }}>
@@ -110,91 +115,144 @@ export default function BookParcelPage() {
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="originHub" className="form-label">Origin Hub</label>
-              <select
-                id="originHub"
-                className="form-select"
-                value={originHubId}
-                onChange={(e) => setOriginHubId(e.target.value)}
-                disabled={hubsLoading}
-                required
-              >
-                <option value="">{hubsLoading ? "Loading hubs..." : "Select origin hub"}</option>
-                {hubs.map((hub) => (
-                  <option key={hub._id} value={hub._id} disabled={!hub.isOperational}>
-                    {hub.name} ({hub.city}) {!hub.isOperational ? "— Unavailable" : ""}
-                  </option>
-                ))}
-              </select>
+              <div className="input-with-icon">
+                <span className="input-icon-left">
+                  <MapPin size={16} />
+                </span>
+                <select
+                  id="originHub"
+                  className="form-select has-left-icon"
+                  value={originHubId}
+                  onChange={(e) => setOriginHubId(e.target.value)}
+                  disabled={hubsLoading}
+                  required
+                >
+                  <option value="">{hubsLoading ? "Loading hubs..." : "Select origin hub"}</option>
+                  {hubs.map((hub) => (
+                    <option key={hub._id} value={hub._id} disabled={!hub.isOperational}>
+                      {hub.name} ({hub.city}) {!hub.isOperational ? "— Unavailable" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="form-group">
               <label htmlFor="destinationCity" className="form-label">Destination City</label>
-              <input
-                id="destinationCity"
-                type="text"
-                className="form-input"
-                value={destinationCity}
-                onChange={(e) => setDestinationCity(e.target.value)}
-                placeholder="e.g. Surat"
-                required
-              />
+              <div className="input-with-icon">
+                <span className="input-icon-left">
+                  <MapPin size={16} />
+                </span>
+                <input
+                  id="destinationCity"
+                  type="text"
+                  className="form-input has-left-icon"
+                  value={destinationCity}
+                  onChange={(e) => setDestinationCity(e.target.value)}
+                  placeholder="e.g. Surat"
+                  required
+                />
+              </div>
             </div>
 
             <div className="form-group">
               <label htmlFor="weightKg" className="form-label">Weight (kg)</label>
-              <input
-                id="weightKg"
-                type="number"
-                step="0.1"
-                min="0.1"
-                max="30"
-                className="form-input"
-                value={weightKg}
-                onChange={(e) => setWeightKg(e.target.value)}
-                required
-              />
+              <div className="input-with-icon">
+                <span className="input-icon-left">
+                  <Scale size={16} />
+                </span>
+                <input
+                  id="weightKg"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  max="30"
+                  className="form-input has-left-icon"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
             <div className="form-group">
-              <label htmlFor="serviceType" className="form-label">Service Type</label>
-              <select
-                id="serviceType"
-                className="form-select"
-                value={serviceType}
-                onChange={(e) => setServiceType(e.target.value)}
-              >
-                <option value="standard">Standard (1.0x)</option>
-                <option value="express">Express (1.5x)</option>
-              </select>
+              <span className="form-label">Service Type</span>
+              <div className="service-cards-grid">
+                <button
+                  type="button"
+                  className={`service-option-card ${serviceType === "standard" ? "selected" : ""}`}
+                  onClick={() => setServiceType("standard")}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, color: "var(--primary)", marginBottom: "4px" }}>
+                    <Truck size={16} />
+                    <span>Standard</span>
+                  </div>
+                  <div style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+                    1.0x base tariff • Reliable regional transit
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className={`service-option-card ${serviceType === "express" ? "selected" : ""}`}
+                  onClick={() => setServiceType("express")}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, color: "var(--accent)", marginBottom: "4px" }}>
+                    <Zap size={16} />
+                    <span>Express</span>
+                  </div>
+                  <div style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+                    1.5x tariff • Priority dispatch handling
+                  </div>
+                </button>
+              </div>
             </div>
 
-            <button type="submit" className="btn btn-accent" style={{ width: "100%" }} disabled={loading}>
+            <button type="submit" className="btn btn-accent" style={{ width: "100%", marginTop: "6px" }} disabled={loading}>
               {loading ? "Booking Parcel..." : "Book Parcel"}
             </button>
           </form>
         </section>
 
         <aside className="card">
-          <h2 style={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--primary)", marginBottom: "12px" }}>
+          <h2 style={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--primary)", marginBottom: "14px" }}>
             Booking Summary
           </h2>
           <div className="summary-row">
             <span>Base charge</span>
-            <span>₹50</span>
+            <strong>₹50</strong>
           </div>
           <div className="summary-row">
             <span>Weight charge ({numericWeight} kg × ₹20)</span>
-            <span>₹{Math.round(20 * numericWeight)}</span>
+            <strong>₹{Math.round(20 * numericWeight)}</strong>
           </div>
+          {serviceType === "express" && (
+            <div className="summary-row">
+              <span>Express surcharge (1.5x)</span>
+              <strong style={{ color: "var(--accent)" }}>+₹{expressSurcharge}</strong>
+            </div>
+          )}
           <div className="summary-row">
-            <span>Service</span>
-            <span style={{ textTransform: "capitalize" }}>
-              {serviceType} {serviceType === "express" ? "(1.5x)" : "(1.0x)"}
-            </span>
+            <span>Selected service</span>
+            <strong style={{ textTransform: "capitalize" }}>{serviceType}</strong>
           </div>
           <div className="summary-total">
             <span>Estimated charge:</span>
             <span>₹{estimate}</span>
+          </div>
+
+          <div
+            style={{
+              marginTop: "20px",
+              padding: "14px",
+              borderRadius: "var(--radius-sm)",
+              backgroundColor: "var(--bg)",
+              border: "1px solid var(--border)",
+              fontSize: "0.8125rem",
+              color: "var(--text-secondary)",
+            }}
+          >
+            Final tariff is verified server-side upon booking. Weight limits are 0.1 kg to 30 kg per parcel.
           </div>
         </aside>
       </div>
