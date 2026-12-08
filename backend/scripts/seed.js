@@ -22,6 +22,36 @@ const HUBS = [
     pincode: "380001",
     isOperational: false,
   },
+  {
+    name: "Mumbai Western Hub",
+    city: "Mumbai",
+    pincode: "400001",
+    isOperational: true,
+  },
+  {
+    name: "Delhi NCR Hub",
+    city: "Delhi",
+    pincode: "110001",
+    isOperational: true,
+  },
+  {
+    name: "Chennai South Hub",
+    city: "Chennai",
+    pincode: "600001",
+    isOperational: true,
+  },
+  {
+    name: "Bengaluru Tech Hub",
+    city: "Bengaluru",
+    pincode: "560001",
+    isOperational: true,
+  },
+  {
+    name: "Kolkata East Hub",
+    city: "Kolkata",
+    pincode: "700001",
+    isOperational: false,
+  },
 ];
 
 async function seedHubs() {
